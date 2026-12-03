@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="A private cash forecast from your current balance and scheduled transactions.">
+<title>Cash Forecast &amp; Debt Payoff</title>
+<style>
+:root{--paper:#eef3f0;--card:#fff;--ink:#143a36;--muted:#505f5c;--line:#d9e5df;--teal:#17695c;--accent:#d9eedf;--warning:#a33829;--warm:#fff4e8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif}main{width:min(1120px,100% - 48px);margin:0 auto;padding:38px 0 32px}h1,h2,p{margin:0}h1{font:normal clamp(2.5rem,6vw,4.05rem)/1.03 Georgia,serif;letter-spacing:-.045em}h2{font-size:1.2rem;letter-spacing:-.025em}.intro{margin:9px 0 22px;color:var(--muted)}.header{display:flex;align-items:baseline;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}.period{font-size:.86rem;color:var(--teal);font-weight:650}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px}.controls{padding:20px 22px;margin-bottom:16px}.fields{display:grid;grid-template-columns:minmax(160px,1fr) minmax(210px,1.12fr) minmax(235px,1.25fr);gap:16px}label{display:block;font-size:.85rem;font-weight:680;margin-bottom:5px}.date-field{display:flex;gap:7px}input,select,button{font:inherit;color:inherit}input,select{width:100%;min-width:0;background:#fff;border:1px solid #a9beb6;border-radius:8px;padding:9px 10px;min-height:44px}input::placeholder{color:#6a7672}button{white-space:nowrap;background:#e6f2eb;border:1px solid #bad5c8;border-radius:8px;padding:8px 12px;min-height:44px;font-weight:650}button:hover{background:#d4e9de}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #17695c;outline-offset:2px}.balance-field{position:relative}.balance-field span{position:absolute;left:12px;top:10px;color:var(--muted);pointer-events:none}.balance-field input{padding-left:28px}.hint{font-size:.86rem;color:var(--muted);margin-top:11px}.error{color:var(--warning)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.metric{min-width:0;padding:15px 19px}.metric.hero{background:var(--ink);color:#fff;border-color:var(--ink)}.metric-label{display:block;font-size:.83rem;font-weight:650}.metric output{display:block;font-weight:700;font-size:clamp(1.5rem,3.8vw,2.15rem);letter-spacing:-.04em;line-height:1.2;margin:4px 0 3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric small{display:block;color:var(--muted);font-size:.8rem}.hero small{color:#d5ebe3}.negative{color:var(--warning)}.hero .negative{color:#ffc7b9}.visuals{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,1fr);gap:12px}.chart-panel,.cash-flow{padding:16px 19px}.chart-panel p,.cash-flow p,.table-caption{font-size:.83rem;color:var(--muted);margin-top:3px}.chart{height:212px;position:relative;margin-top:12px}.chart svg{display:block;width:100%;height:100%}.chart .axis{fill:var(--muted);font-size:11px}.chart .axis-line{stroke:var(--line);stroke-width:1}.chart .zero-line{stroke:#899e95;stroke-width:1;stroke-dasharray:3 4}.line{stroke:var(--teal);stroke-width:2;stroke-linejoin:round;fill:none}.low-mark{fill:#b85625;stroke:white;stroke-width:2}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#f1f6f3;border-radius:8px;padding:18px;color:var(--muted)}[hidden]{display:none!important}.cash-flow dl{margin:10px 0 0}.cash-flow dl div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}.cash-flow dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}.cash-flow .total{font-weight:700;border-bottom:none}.cash-flow .count{margin-top:10px}.schedule{margin-top:16px;padding:15px 19px}.schedule-head{display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap}.table-wrap{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;width:100%;font-size:.89rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--muted);font-weight:680}th.amount,td.amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.date{white-space:nowrap}td.note{color:var(--muted)}.income{color:var(--teal)}footer{font-size:.84rem;color:var(--muted);padding:14px 2px 0}footer p+p{margin-top:5px}
+@media(max-width:790px){main{width:calc(100% - 32px);padding-top:24px}.fields{grid-template-columns:1fr 1fr}.fields>div:last-child{grid-column:1/-1}.visuals{grid-template-columns:1fr}.cash-flow dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.cash-flow .total{border-bottom:1px solid var(--line)}}
+@media(max-width:530px){main{width:calc(100% - 24px)}.controls,.chart-panel,.cash-flow,.schedule{padding-left:12px;padding-right:12px}.fields{grid-template-columns:1fr;gap:10px}.metrics{gap:5px}.metric{padding:10px 8px}.metric-label{font-size:.73rem}.metric small{font-size:.72rem}.metric output{font-size:clamp(1.16rem,5.3vw,1.6rem)}.cash-flow dl{display:block}.chart{height:190px}table{min-width:410px}.schedule-head button{padding-inline:8px}}
+</style>
+<style>
+.date-mobile{display:none}
+@media(max-width:530px){table{min-width:0}th:first-child,td.date{display:none}.date-mobile{display:block;color:var(--muted)}td,th{padding-inline:4px}td.amount{font-size:.82rem}}
+</style>
+</head>
+<body>
+<main id="github-connect" class="panel controls" style="max-width:480px;margin:48px auto;padding:24px;width:calc(100% - 24px)">
+  <h1 style="font-size:2.35rem">Cash forecast</h1>
+  <p class="intro">Connect to your private GitHub repository to open your tracker.</p>
+  <form id="github-connect-form">
+    <label for="github-token">Fine-grained GitHub token</label>
+    <input type="password" id="github-token" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your GitHub token">
+    <label style="margin:10px 0;display:flex;align-items:center;gap:8px"><input id="github-remember" type="checkbox" checked style="width:auto;min-height:0">Remember on this device</label>
+    <button id="github-connect-button" type="submit">Open tracker</button>
+  </form>
+  <p id="github-connect-status" role="status" class="hint"></p>
+  <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a> with <strong>Contents: Read and write</strong> for <strong>cash-forecast-data</strong> only.</p>
+</main>
+<div id="github-session" hidden style="max-width:1120px;margin:12px auto;padding:0 12px;text-align:right"><button id="github-disconnect" class="debt-quiet" type="button">Disconnect this device</button></div>
+
+<div id="tracker-app" hidden>
+<style>
+.app-nav{width:min(1120px,100% - 48px);margin:20px auto 0;display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.app-nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:var(--muted);padding-inline:18px}
+.app-nav button[aria-selected=true]{background:var(--ink);color:white}
+.debt-page{padding-top:25px}.debt-page .intro{max-width:68ch}.debt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.debt-box{padding:17px 19px}.debt-box p,.debt-muted{font-size:.86rem;color:var(--muted)}.debt-box h2+p{margin-top:4px}
+.debt-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}.debt-form .wide{grid-column:1/-1}.form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.debt-primary{background:var(--teal);color:#fff;border-color:var(--teal)}.debt-primary:hover{background:var(--ink)}
+.debt-quiet{background:#fff;border-color:var(--line);font-size:.85rem}.debt-feedback{min-height:1.4em;margin-top:7px}.debt-box .debt-feedback.error{color:var(--warning)}
+.debt-target{font-family:Georgia,serif;font-size:1.75rem;letter-spacing:-.03em;margin:4px 0 7px}.debt-box progress{width:100%;height:12px;accent-color:var(--teal);margin:9px 0 4px}.debt-progress-note{margin-bottom:13px}
+.debt-page .sequence{margin-bottom:16px}.debt-status{color:var(--teal);font-weight:650}.debt-inputs{margin:7px 0 16px}.debt-inputs summary{font-weight:670;padding-block:3px}.debt-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.debt-inputs .table-wrap{margin-bottom:11px}
+.debt-page table input{min-width:85px;width:100%;max-width:130px}.debt-page table td:first-child{font-weight:600}.debt-page .table-wrap table{min-width:0}.debt-page .amount{white-space:nowrap}.debt-page td small{display:block;color:var(--muted);font-weight:400}.cash-debt-note{margin-top:10px!important}
+.debt-page .log-table{min-width:460px!important}.debt-page .sequence table{min-width:600px}.debt-page .settings-table{min-width:500px!important}
+@media(max-width:790px){.app-nav{width:calc(100% - 32px)}}
+@media(max-width:610px){.debt-grid{grid-template-columns:1fr}.debt-box{padding:14px}.debt-page .sequence table{min-width:0}.debt-page .log-table{min-width:0!important}.debt-page .log-table td:last-child button{display:block;margin:3px 0}.debt-page .log-table th,.debt-page .log-table td{font-size:.78rem}.debt-page .metrics{grid-template-columns:1fr 1fr}.debt-page .metrics .metric:last-child{grid-column:1/-1}.debt-page .metric{padding:12px}.debt-page .metric output{font-size:clamp(1.25rem,5.6vw,1.8rem)}}
+@media(max-width:530px){.app-nav{width:calc(100% - 24px)}.debt-page table th:first-child,.debt-page table td.date{display:table-cell}}
+.payoff-timeline{--timeline-regular:#a9c9bd;--timeline-extra:var(--teal);--timeline-end:#976030}
+.timeline-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap}
+.timeline-legend{display:flex;gap:6px 15px;flex-wrap:wrap;color:var(--muted);font-size:.77rem}
+.timeline-legend span{display:inline-flex;align-items:center;gap:5px}.timeline-legend i{width:11px;height:7px;border-radius:2px;background:var(--timeline-regular)}.timeline-legend i.extra{background:var(--timeline-extra)}.timeline-legend i.end{width:8px;height:8px;border-radius:50%;background:var(--timeline-end)}
+.debt-box .timeline-intro{margin-top:5px}.timeline-summary{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:15px 0 10px}
+.timeline-stat{min-width:0;background:#eef6f1;border-radius:10px;padding:12px 14px}.timeline-stat output{display:block;color:var(--teal);font-weight:700;font-size:clamp(1.25rem,3.5vw,1.7rem);line-height:1.25;font-variant-numeric:tabular-nums}.timeline-stat small{font-size:.79rem;color:var(--muted)}
+.timeline-stat progress,.timeline-debt progress{display:block;margin:4px 0;height:7px}.timeline-debt progress{max-width:180px;height:6px}
+.timeline-control{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 12px;margin:13px 0 15px}.timeline-control label{margin:0}.timeline-control output{text-align:right;font-size:.85rem;color:var(--teal);font-weight:650}.timeline-control input{grid-column:1/-1;accent-color:var(--teal);border:none;background:transparent;padding:0;min-height:30px}
+.timeline-axis,.timeline-row{display:grid;grid-template-columns:minmax(175px,.95fr) minmax(0,2.1fr) minmax(125px,.65fr);gap:15px;align-items:center}.timeline-axis{padding:0 0 5px}.timeline-labels{position:relative;height:1.2em;font-size:.69rem;color:var(--muted);font-variant-numeric:tabular-nums}.timeline-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}.timeline-labels span:first-child{transform:none}.timeline-labels span:last-child{transform:translateX(-100%)}
+.timeline-row{padding:10px 0;border-top:1px solid var(--line);min-height:53px}.timeline-name{font-size:.88rem;font-weight:670;overflow-wrap:anywhere}.debt-box .timeline-sub{font-size:.76rem;margin-top:1px}.timeline-date{text-align:right;font-size:.84rem;font-weight:650;white-space:nowrap}
+.timeline-track{position:relative;height:20px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}.timeline-bar{position:absolute;top:6px;height:8px;border-radius:4px;background:var(--timeline-regular)}.timeline-bar.extra{background:var(--timeline-extra)}.timeline-dot{position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:var(--timeline-end);transform:translateX(-50%)}.timeline-marker{position:absolute;top:0;bottom:0;border-left:1px dashed var(--teal);z-index:1;pointer-events:none}
+@media(max-width:720px){.timeline-axis,.timeline-row{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}.timeline-axis>span{display:none}.timeline-labels,.timeline-track{grid-column:1/-1}.timeline-date{grid-column:2;grid-row:1}.timeline-labels .minor{display:none}}
+</style>
+<nav class="app-nav" role="tablist" aria-label="Cash planning tools">
+  <button type="button" id="tab-cash" role="tab" aria-selected="true" aria-controls="cash-panel">Cash Forecast</button>
+  <button type="button" id="tab-debt" role="tab" aria-selected="false" aria-controls="debt-panel" tabindex="-1">Debt Payoff</button>
+</nav>
+<main id="cash-panel" role="tabpanel" aria-labelledby="tab-cash">
+  <header>
+    <div class="header"><h1>Cash forecast</h1><p class="period"></p></div>
+    <p class="intro">See what’s left after scheduled bills and $350 in weekly living expenses.</p>
+  </header>
+  <section class="panel controls" aria-label="Forecast inputs">
+    <div class="fields">
+      <div><label for="balance">Current checking balance</label><input id="balance" type="text" inputmode="decimal" placeholder="e.g. $1,250.50" aria-describedby="assumptions balance-error" autocomplete="off"></div>
+      <div><label for="as-of">Balance date</label><div class="date-field"><input id="as-of" type="date" aria-describedby="assumptions date-error"><button id="today" type="button">Today</button></div></div>
+      <div><label for="cutoff">Transactions on the balance date</label><select id="cutoff"><option value="after">Assume already in my balance</option><option value="before">Include all in the forecast</option></select></div>
+    </div>
+    <p class="hint" id="assumptions">Earlier scheduled transactions are assumed to be reflected in the balance you enter. The date starts at today.</p>
+    <p class="hint error" id="balance-error" role="alert" hidden></p><p class="hint error" id="date-error" role="alert" hidden></p>
+  </section>
+  <section class="metrics" aria-label="Projected balance summary" aria-live="polite" aria-atomic="true">
+    <div class="metric panel hero"><span class="metric-label">Ending balance</span><output id="ending" for="balance as-of cutoff">—</output><small id="forecast-end"></small></div>
+    <div class="metric panel"><span class="metric-label">Lowest balance</span><output id="lowest" for="balance as-of cutoff">—</output><small id="low-date">Enter a balance</small></div>
+    <div class="metric panel"><span class="metric-label">First projected shortfall</span><output id="shortfall" for="balance as-of cutoff">—</output><small id="shortfall-detail">Enter a balance</small></div>
+  </section>
+  <div class="visuals">
+    <section class="panel chart-panel" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Projected balance</h2><p>Balance after each scheduled transaction</p>
+      <div class="chart" id="chart-wrap"><svg id="chart" role="img" aria-label="Projected balance by date"></svg><div class="empty" id="chart-empty">Enter your checking balance to see the forecast.</div></div>
+    </section>
+    <section class="panel cash-flow" aria-labelledby="flow-heading">
+      <h2 id="flow-heading">Remaining cash flow</h2><p id="range"></p>
+      <dl><div><dt>Payroll</dt><dd id="income">—</dd></div><div><dt>Recurring bills</dt><dd id="bills">—</dd></div><div><dt>Weekly living expenses</dt><dd id="weekly">—</dd></div><div class="total"><dt>Net change</dt><dd id="net">—</dd></div></dl>
+      <p class="count" id="count"></p><p id="cash-debt-note" class="cash-debt-note" hidden></p>
+    </section>
+  </div>
+  <section class="panel schedule" aria-labelledby="schedule-heading">
+    <div class="schedule-head"><div><h2 id="schedule-heading">Upcoming transactions</h2><p class="table-caption" id="table-caption"></p></div><button id="expand" type="button" aria-expanded="false" aria-controls="rows" hidden>Show full schedule</button></div>
+    <div class="table-wrap" id="table-wrap"><table aria-labelledby="schedule-heading"><thead><tr><th scope="col">Projected date</th><th scope="col">Transaction</th><th scope="col" class="amount">Amount</th><th scope="col" class="amount">Balance after</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <footer><p>Projected dates use the workbook’s preceding banking day rule. Weekly living expenses post after other transactions on the same day.</p><p>Source: revised workbook, Forecast + Weekly Expenses. Bank data is entered manually. The checking balance resets when you leave the page.</p></footer>
+</main>
+
+<main id="debt-panel" class="debt-page" role="tabpanel" aria-labelledby="tab-debt" hidden>
+  <header><h1>Debt payoff</h1><p class="intro">Put weekend earnings toward the lowest remaining balance. When a debt is paid off, its monthly payment goes back into the budget.</p></header>
+  <section class="metrics" aria-label="Debt progress" aria-live="polite">
+    <div class="metric panel hero"><span class="metric-label">Estimated remaining debt</span><output id="debt-remaining">—</output><small id="debt-remaining-note"></small></div>
+    <div class="metric panel"><span class="metric-label">Estimated interest saved</span><output id="debt-interest">—</output><small id="debt-interest-note">From logged extras only</small></div>
+    <div class="metric panel"><span class="metric-label">Estimated monthly payments freed up</span><output id="debt-released">—</output><small id="debt-released-note"></small></div>
+  </section>
+  <div class="debt-grid">
+    <section class="panel debt-box" aria-labelledby="debt-plan-heading">
+      <h2 id="debt-plan-heading">Next debt to target</h2><div class="debt-target" id="debt-next">—</div><p id="debt-next-detail"></p>
+      <progress id="debt-week-bar" max="30000" value="0" aria-label="Weekly extra payment goal"></progress>
+      <p id="debt-week" class="debt-progress-note"></p><p id="debt-extra-total"></p>
+    </section>
+    <section class="panel debt-box" aria-labelledby="debt-log-heading">
+      <h2 id="debt-log-heading">Log an extra payment</h2><p>Enter only the amount paid above your regular payment.</p>
+      <form id="debt-form" class="debt-form">
+        <div class="wide"><label for="debt-select">Debt</label><select id="debt-select" required></select></div>
+        <div><label for="debt-date">Date paid</label><input id="debt-date" type="date" required></div>
+        <div><label for="debt-amount">Extra amount ($)</label><input id="debt-amount" inputmode="decimal" placeholder="300.00" required></div>
+        <div class="form-actions wide"><button class="debt-primary" id="debt-submit" type="submit">Save payment</button><button class="debt-quiet" id="debt-cancel" type="button" hidden>Cancel edit</button></div>
+      </form>
+      <p id="debt-feedback" class="debt-feedback" role="status"></p><p id="debt-sync-inline" role="status"></p>
+    </section>
+  </div>
+  <section class="panel debt-box sequence payoff-timeline" aria-labelledby="timeline-heading">
+    <div class="timeline-head"><h2 id="timeline-heading">Projected payoff timeline</h2><div class="timeline-legend" aria-label="Timeline legend"><span><i aria-hidden="true"></i>Minimum only</span><span><i class="extra" aria-hidden="true"></i>Weekend extras</span><span><i class="end" aria-hidden="true"></i>Projected payoff</span></div></div>
+    <p class="timeline-intro" id="timeline-assumptions"></p>
+    <div id="timeline-content">
+      <div class="timeline-summary" aria-live="polite"><div class="timeline-stat"><output id="timeline-paid"></output><progress id="timeline-paid-bar" max="100" value="0" aria-label="Projected debt paid down"></progress><small id="timeline-paid-note"></small></div><div class="timeline-stat"><output id="timeline-freed"></output><progress id="timeline-freed-bar" max="100" value="0" aria-label="Projected share of monthly minimums freed up"></progress><small id="timeline-freed-note"></small></div></div>
+      <div class="timeline-control"><label for="timeline-date">View today or preview a future month</label><output id="timeline-view" for="timeline-date"></output><input id="timeline-date" type="range" min="0" max="1" value="0"></div>
+      <div class="timeline-axis" aria-hidden="true"><span></span><div id="timeline-labels" class="timeline-labels"></div><span></span></div>
+      <div id="timeline-rows" aria-label="Debt-by-debt projected payoff dates"></div>
+    </div>
+    <p class="hint" id="timeline-empty" hidden>Enter a starting balance under Debt inputs to see a timeline.</p>
+  </section>
+  <section class="panel debt-box sequence" aria-labelledby="debt-history-heading">
+    <h2 id="debt-history-heading">Extra payment history</h2><p id="debt-history-note"></p>
+    <div class="table-wrap" id="debt-history-wrap"><table class="log-table"><thead><tr><th scope="col">Date</th><th scope="col">Debt</th><th scope="col" class="amount">Amount</th><th scope="col">Actions</th></tr></thead><tbody id="debt-history"></tbody></table></div>
+  </section>
+  <details class="panel debt-box debt-inputs" id="debt-settings"><summary>Debt inputs and interest assumptions</summary>
+    <p>Starting balances include activity through the starting date. The tracker uses each bill’s scheduled banking date after that. Beyond the cash forecast, it repeats the due day and moves weekend dates to Friday.</p>
+    <form class="debt-form" id="debt-settings-form">
+      <div><label for="debt-start">Starting balance date</label><input id="debt-start" type="date" required></div>
+      <div><label for="debt-week-goal">Weekly extra-payment goal ($)</label><input id="debt-week-goal" inputmode="decimal" required></div>
+      <div class="table-wrap wide"><table class="settings-table"><thead><tr><th scope="col">Debt</th><th scope="col">Starting balance ($)</th><th scope="col">Monthly minimum ($)</th><th scope="col">Approx. APR (%)</th></tr></thead><tbody id="debt-settings-rows"></tbody></table></div>
+      <div class="form-actions wide"><button class="debt-primary" type="submit">Save inputs</button><button class="debt-quiet" id="debt-reset-settings" type="button">Discard edits</button></div>
+    </form>
+    <p id="debt-settings-feedback" class="debt-feedback" role="status"></p>
+    <p class="hint">Interest saved compares fixed minimums alone with the same minimums plus logged extras. Both estimates run to payoff and use daily compounding at APR ÷ 365. Future weekend earnings, fees, new charges, and promotional or deferred interest terms are outside the estimate. Enter an APR to include a debt in the savings total. Balances with a missing APR are shown before interest.</p>
+  </details>
+  <section class="panel debt-box" aria-labelledby="debt-save-heading">
+    <h2 id="debt-save-heading">Save and transfer your progress</h2><p id="debt-storage" role="status"></p>
+    <div class="debt-tools"><button class="debt-quiet" id="debt-export" type="button">Export backup</button><button class="debt-quiet" id="debt-import" type="button">Import backup</button><input type="file" id="debt-file" accept=".json,application/json" hidden></div>
+    <p class="hint">Use the same bookmark on each device to return to your saved debt log and settings.</p>
+    <p id="debt-backup-feedback" class="hint" role="status"></p><button id="debt-sync-retry" type="button" hidden>Retry saving</button>
+  </section>
+  <footer><p>The VyStar Personal Loan balance includes front-loaded interest. The tracker adds no ongoing interest to that balance.</p></footer>
+</main>
+
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
