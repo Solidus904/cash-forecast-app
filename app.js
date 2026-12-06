@@ -1,103 +1,86 @@
-const repository = 'https://api.github.com/repos/Solidus904/cash-forecast-data';
-const tokenKey = 'cash-forecast:device-token:v1';
-const byElementId = id => document.getElementById(id);
-const form = byElementId('github-connect-form');
-const tokenInput = byElementId('github-token');
-const status = byElementId('github-connect-status');
+const endpoint = 'https://script.google.com/macros/s/AKfycbxoGHqDtIxA1TyQ5A-5xRs3VG4M1Wj8lk6D_IHHtskvUM3exU-9ba82C5uG8vuf3LTj/exec';
+const byId = id => document.getElementById(id);
+const form = byId('google-connect-form');
+const passwordInput = byId('google-password');
+const status = byId('google-connect-status');
+const lockedNote = 'This session ended. Enter your tracker password to unlock it.';
+let expiresAt = 0;
+let lockTimer;
 
-function request(token,url,options = {}) {
-  return fetch(url,{...options,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{
-    Accept:'application/vnd.github+json',Authorization:`Bearer ${token}`,...options.headers
-  }});
+const messages = {
+  unauthorized: 'That password did not unlock the tracker.',
+  'not-configured': 'The Google connection is still being set up.',
+  invalid: 'The tracker could not save this update.',
+  storage: 'Google Sheets is unavailable. Try again in a moment.',
+  conflict: 'Progress changed on another device.'
+};
+
+async function callGoogle(payload) {
+  if (endpoint === '__TRACKER_' + 'API_ENDPOINT__') throw Error(messages['not-configured']);
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+    credentials: 'omit',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) throw Error(messages.storage);
+  const data = await response.json();
+  if (data.error) {
+    throw Object.assign(Error(messages[data.error] || messages.storage), {kind: data.error});
+  }
+  return data;
 }
 
-async function requirePrivate(token) {
-  const result = await request(token,repository);
-  if (!result.ok) throw Error('GitHub could not open the private data repository. Check the token and its repository access.');
-  const meta = await result.json();
-  if (meta.private !== true) throw Error('Set the data repository to Private before opening the tracker.');
-  return meta.default_branch;
+function lockTracker() {
+  clearTimeout(lockTimer);
+  location.reload();
 }
 
-function encode(value) {
-  const bytes = new TextEncoder().encode(JSON.stringify(value)+'\n');
-  if (bytes.length > 950000) throw Error('The tracker has reached its GitHub file size limit.');
-  let binary = '';
-  for (let i=0; i<bytes.length; i+=16384) binary += String.fromCharCode(...bytes.subarray(i,i+16384));
-  return btoa(binary);
-}
-
-function saveFailure(response) {
-  if (response.status === 401 || response.status === 403) return Error('GitHub refused this save. Check that your token is current and has Contents: Read and write.');
-  return Error(`GitHub could not save the payment log (${response.status}). Try again.`);
-}
-
-async function connect(token) {
-  const branch = await requirePrivate(token);
-  const fileUrl = `${repository}/contents/data.json`;
-  const readUrl = `${fileUrl}?ref=${encodeURIComponent(branch)}`;
-  const response = await request(token,readUrl);
-  if (!response.ok) throw Error('Could not open data.json in the private repository. Check the token’s Contents permission.');
-  const file = await response.json();
-  const record = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
-  if (record.version !== 1 || !Array.isArray(record.setup?.forecast?.transactions) || !Array.isArray(record.setup?.seeds)) throw Error('The tracker’s data file is invalid.');
-  let sha = file.sha;
-  return {record,sync:{async save(progress){
-    await requirePrivate(token);
-    const update = await request(token,fileUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      message:'Update tracker progress',content:encode({...record,progress}),sha,branch
-    })});
-    if (update.status === 409 || update.status === 422) {
-      const current = await request(token,readUrl);
-      if (current.ok && (await current.json()).sha !== sha) {
-        const error = Error('Progress changed on another device.');
-        error.kind = 'conflict';
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = byId('google-connect-button');
+  const password = passwordInput.value.trim().toLowerCase();
+  passwordInput.value = '';
+  button.disabled = true;
+  status.textContent = 'Opening your tracker…';
+  try {
+    const {setup, progress, session, expiresAt: deadline, revision: initialRevision} = await callGoogle({action: 'open', password});
+    if (!Array.isArray(setup?.forecast?.transactions) || !Array.isArray(setup?.seeds) ||
+        typeof session !== 'string' || !Number.isSafeInteger(initialRevision) || !Number.isSafeInteger(deadline)) {
+      throw Error('Google returned an incomplete tracker. Try opening it again.');
+    }
+    let revision = initialRevision;
+    expiresAt = deadline;
+    startTracker({setup, progress}, {async save(state) {
+      try {
+        const result = await callGoogle({action: 'save', session, revision, state});
+        if (!Number.isSafeInteger(result.revision)) throw Error(messages.storage);
+        revision = result.revision;
+      } catch (error) {
+        if (error.kind === 'unauthorized') throw Error(lockedNote);
         throw error;
       }
-    }
-    if (!update.ok) throw saveFailure(update);
-    sha = (await update.json()).content.sha;
-  }}};
-}
-
-async function openTracker(token,remember) {
-  const button = byElementId('github-connect-button');
-  button.disabled = true;
-  status.textContent = 'Opening your private tracker…';
-  try {
-    if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) throw Error('Enter a fine-grained GitHub personal access token.');
-    const {record,sync} = await connect(token);
-    startTracker(record,sync);
-    let remembered = false;
-    try {
-      if (remember) {localStorage.setItem(tokenKey,token); remembered = true;}
-      else localStorage.removeItem(tokenKey);
-    } catch { /* The tracker still works for this visit. */ }
-    tokenInput.value = '';
-    byElementId('github-connect').hidden = true;
-    byElementId('tracker-app').hidden = false;
-    byElementId('github-session').hidden = false;
-    if (remember && !remembered) byElementId('github-disconnect').textContent = 'Disconnect (token remembered for this visit only)';
+    }});
+    byId('google-connect').hidden = true;
+    byId('tracker-app').hidden = false;
+    byId('google-session').hidden = false;
+    lockTimer = setTimeout(lockTracker, Math.max(0, expiresAt - Date.now()));
     window.dispatchEvent(new Event('resize'));
-  } catch(error) {
-    status.textContent = error.message;
-  } finally { button.disabled = false; }
-}
-
-form.addEventListener('submit',event=>{
-  event.preventDefault();
-  void openTracker(tokenInput.value.trim(),byElementId('github-remember').checked);
+  } catch (error) {
+    status.textContent = error instanceof SyntaxError || error instanceof TypeError ? messages.storage : error.message;
+    passwordInput.focus();
+  } finally {
+    button.disabled = false;
+  }
 });
-byElementId('github-disconnect').addEventListener('click',()=>{
-  try {localStorage.removeItem(tokenKey);} catch { /* No saved token. */ }
-  location.reload();
+byId('google-lock').addEventListener('click', lockTracker);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && expiresAt) lockTracker();
 });
-try {
-  const stored = localStorage.getItem(tokenKey);
-  if (stored) void openTracker(stored,true);
-} catch { /* Offer a fresh launch when the browser blocks storage. */ }
 
-function startTracker({setup:initialSetup,progress:initialProgress},githubSync) {
+function startTracker({setup:initialSetup,progress:initialProgress},sheetSync) {
 
 
 const get = id => document.getElementById(id);
@@ -348,7 +331,7 @@ document.querySelector('.period').textContent = `${pretty(data.start,monthLabelF
   let pending = false;
   let saving = false;
   let conflict = false;
-  let storageNote = 'Your debt log and settings autosave to your private GitHub repository.';
+  let storageNote = 'Your debt log and settings autosave to your private Google Sheet.';
   let editing = null;
   let debtToday = localDate();
   let currentRows = [];
@@ -367,9 +350,9 @@ document.querySelector('.period').textContent = `${pretty(data.start,monthLabelF
       while (pending) {
         pending = false;
         syncStatus('Saving changes…');
-        await githubSync.save(saved);
+        await sheetSync.save(saved);
       }
-      syncStatus('Saved to your private GitHub repository.');
+      syncStatus('Saved to your private Google Sheet.');
     } catch (error) {
       pending = true;
       saving = false;
